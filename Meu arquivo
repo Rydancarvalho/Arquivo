@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mestre - Gestão de Assinaturas</title>
+    <style>
+        body { font-family: sans-serif; background-color: #0c0d10; color: #fff; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: auto; }
+        
+        /* Cabeçalho de Mestre */
+        .header-mestre { border-bottom: 2px solid #d4a74a; padding-bottom: 10px; margin-bottom: 20px; }
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: #1a1c22; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #333; }
+        .stat-card h2 { color: #d4a74a; margin: 5px 0; }
+
+        /* Lista de Barbeiros (Clientes do seu App) */
+        .barbeiro-item { 
+            background: #1a1c22; 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin-bottom: 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            border-left: 5px solid #d4a74a;
+        }
+        .info h3 { margin: 0; font-size: 18px; }
+        .info p { margin: 5px 0; color: #aaa; font-size: 13px; }
+
+        /* Botões de Controle */
+        .btn-status { padding: 8px 15px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; }
+        .ativo { background-color: #2ecc71; color: #fff; }
+        .bloqueado { background-color: #e74c3c; color: #fff; }
+        
+        .status-badge { font-size: 10px; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-mestre">
+        <h1>Painel de Mestre 👑</h1>
+        <p>Controle de Assinaturas e Acessos</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <p>Assinantes Ativos</p>
+            <h2 id="total-ativos">0</h2>
+        </div>
+        <div class="stat-card">
+            <p>Receita Estimada</p>
+            <h2 id="receita">R$ 0,00</h2>
+        </div>
+    </div>
+
+    <div id="lista-assinantes">
+        </div>
+</div>
+
+<script>
+    // Simulação de dados que virão do banco de dados futuramente
+    let assinantes = [
+        { id: 1, nome: "Barbearia do Guilherme", vencimento: "10/05", status: "ativo", valor: 50.00 },
+        { id: 2, nome: "Marcelo Cortes", vencimento: "05/05", status: "bloqueado", valor: 50.00 }
+    ];
+
+    function renderizarMestre() {
+        const lista = document.getElementById('lista-assinantes');
+        let ativos = 0;
+        let totalGrana = 0;
+        lista.innerHTML = "";
+
+        assinantes.forEach(barbeiro => {
+            if(barbeiro.status === 'ativo') {
+                ativos++;
+                totalGrana += barbeiro.valor;
+            }
+
+            lista.innerHTML += `
+                <div class="barbeiro-item" style="border-left-color: ${barbeiro.status === 'ativo' ? '#2ecc71' : '#e74c3c'}">
+                    <div class="info">
+                        <h3>${barbeiro.nome}</h3>
+                        <p>Vencimento: ${barbeiro.vencimento}</p>
+                        <span class="status-badge" style="background:${barbeiro.status === 'ativo' ? '#2ecc71' : '#e74c3c'}">
+                            ${barbeiro.status}
+                        </span>
+                    </div>
+                    <button class="btn-status ${barbeiro.status}" onclick="alternarStatus(${barbeiro.id})">
+                        ${barbeiro.status === 'ativo' ? 'Bloquear' : 'Ativar'}
+                    </button>
+                </div>
+            `;
+        });
+
+        document.getElementById('total-ativos').innerText = ativos;
+        document.getElementById('receita').innerText = `R$ ${totalGrana.toFixed(2)}`;
+    }
+
+    function alternarStatus(id) {
+        const index = assinantes.findIndex(b => b.id === id);
+        assinantes[index].status = assinantes[index].status === 'ativo' ? 'bloqueado' : 'ativo';
+        renderizarMestre();
+        
+        // No futuro, aqui enviaremos o comando para o Firebase
+        alert("Status atualizado! O acesso do barbeiro foi alterado.");
+    }
+
+    renderizarMestre();
+</script>
+
+</body>
+</html>
